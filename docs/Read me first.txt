@@ -1,0 +1,33 @@
+FLIGHT MAP
+
+Shows the planes your own ADS-B receiver picks up, and saves them so you can
+search and replay them later. You need Windows 10 or 11 (64-bit) and a receiver
+on your network, such as a FlightFeeder or PiAware.
+
+START
+1. Unzip the whole folder first. Don't run the app from inside the zip.
+   Put the folder somewhere it can stay, such as Documents.
+2. Open FlightMap.exe. Windows may say "Windows protected your PC", because the
+   app isn't signed. Choose More info, then Run anyway, if you trust where you
+   got it.
+3. Enter your receiver's IP address, press Test, then Save.
+4. To save flights, tick "Save flights in the background" in the same window.
+   This keeps working after you close the app, and starts when you sign in.
+
+UPDATE
+1. In File, Settings, untick "Save flights in the background" and save.
+2. Close the app, delete the old folder and unzip the new one.
+3. Open the new app and tick the box again.
+Your settings and flights are kept in another folder, so they stay.
+
+REMOVE
+Untick "Save flights in the background" and save, close the app, then delete
+this folder. Your settings and flights are in %LOCALAPPDATA%\FlightMap. Delete
+that folder too if you don't want to keep them.
+
+Your map shows where you live, so hide the red dot before sharing a picture.
+
+Help and source code: https://github.com/gammerfication/flight-map
+To donate or help improve the app, use its Contribute menu.
+Flight Map is free software under the GNU AGPL, version 3. See LICENSE.
+The licenses folder covers the other programs included here.

@@ -1,0 +1,10 @@
+{
+  "receiverUrl": "http://RECEIVER-IP/skyaware/data",
+  "mapPort": 5178,
+  "dataFolder": "data",
+  "aircraftSeconds": 5,
+  "statsSeconds": 60,
+  "diagnosticsSeconds": 0,
+  "importSeconds": 60,
+  "keepAwake": false
+}

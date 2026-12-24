@@ -1,0 +1,17 @@
+# Private: your receiver's address and everything collected from it
+config.json
+config.json.*
+data/
+*.duckdb
+*.duckdb.wal
+*.csv
+*.flights.json
+!FlightMap/web/sample.flights.json
+
+# Build output and editor files
+bin/
+dist/
+obj/
+.vs/
+*.user
+__pycache__/

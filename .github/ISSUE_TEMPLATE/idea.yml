@@ -1,0 +1,22 @@
+name: Suggest an idea
+description: Something you would like Flight Map to do
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: Describe what you want to find out or achieve. How it could work is optional.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now, if you can?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to help?
+      options:
+        - label: I could test it
+        - label: I could help write it

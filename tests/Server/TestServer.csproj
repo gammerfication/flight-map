@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The app's server without its window, so tests can use it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\FlightMap\Flight*.cs;..\..\FlightMap\LocalServer.cs;..\..\FlightMap\ShareFile.cs;..\..\FlightMap\DuckDbTool.cs" />
+    <EmbeddedResource Include="..\..\schema.sql" LogicalName="schema.sql" />
+  </ItemGroup>
+</Project>
