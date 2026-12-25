@@ -189,6 +189,10 @@ The averages only use hours when the collector was running, so a gap doesn't loo
 
 The **Receiver** tab charts how your receiver has been doing over the last 24 hours, 7, 30 or 365 days. Point at a chart to read every chart at that moment, or click one and use the left and right arrow keys.
 
+![The Receiver tab, with charts of messages, planes, range, signal, FlightAware reports and MLAT](docs/receiver.png)
+
+The charts in this picture show a day from a real FlightFeeder. The map, planes and location in every picture on this page are made up.
+
 - **Messages heard**, **Signal strength** and noise come from the receiver's own statistics.
 - **Planes heard at once** and **Farthest plane** come from your saved flights, measured each minute. The farthest plane is the median of those minutes, so one false position doesn't distort it.
 - **Reports to FlightAware**, **MLAT** and **Unusual log messages** need the [receiver log](#receiver-log). MLAT locates planes that don't send a position by comparing timing with nearby receivers.
