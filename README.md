@@ -24,6 +24,8 @@ Everything runs on your own PC. There is no account or cloud service, and nothin
 
 **Like it?** You can [donate or help in other ways](#support-flight-map).
 
+> **Do you use PiAware? Testers wanted.** Flight Map was built with a FlightFeeder. PiAware uses the same software, so it should work, but nobody has confirmed it yet. Try it and [tell us how it went](https://github.com/gammerfication/flight-map/issues/new/choose), even if everything worked.
+
 ## Download the app
 
 The easiest way to use Flight Map. Nothing else needs to be installed: .NET, Python and DuckDB are included.
