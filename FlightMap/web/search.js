@@ -172,7 +172,12 @@ function drawResults() {
     const alt = f.low == null ? "altitude unknown" : f.low === f.high ? `${number(f.low)} ft` : `${number(f.low)}–${number(f.high)} ft`;
     detail.textContent = `${when(f.from)} · ${length} min · ${alt}` + (f.near == null ? "" : ` · closest ${number(f.near * 1852 / UNITS[unit], 1)} ${unit}`);
     open.append(title, detail);
-    row.append(tick, open);
+    const play = document.createElement("button");
+    play.type = "button"; play.className = "play"; play.textContent = "Play";
+    play.setAttribute("aria-label", `Play ${nameOf(f)}`);
+    play.title = "Play this flight from start to end";
+    open.title = "Open an hour or more of traffic around this flight";
+    row.append(tick, open, play);
     return row;
   }));
   $("s-results").hidden = !results.length;
@@ -207,11 +212,42 @@ async function replayFlight(f) {
   }
 }
 
+/** Plays a found flight for exactly the time it was tracked, or the rest of it from "from". */
+async function playFlight(f, from = Math.floor(f.from)) {
+  const span = Math.min(Math.ceil(f.to) + 1 - from, LONGEST_REPLAY);
+  $("h-span").value = String([1, 3, 6, 12, 24].find(h => h * 3600 >= span));
+  const shared = imports.find(i => i.id === searched?.importId);
+  const source = from > f.from ? archive.source : shared ? sourceOf(shared) : null;   // a later part keeps its source
+  if (!await showHistory(from, span, false, source)) return;
+  $("h-title").textContent = `Flight ${nameOf(f)}`;
+  selected = f.hex;
+  // Start when the plane first has a position, not on a map without it.
+  const begin = archive.frames.find(x => x.aircraft.some(a => a.hex === f.hex && a.lat != null))?.now;
+  if (begin == null) { render(); $("h-status").textContent = `${nameOf(f)} sent no position in this period, so it can't be shown on the map.`; return; }
+  Object.assign(archive, { flight: f, begin });
+  if (from === Math.floor(f.from)) fitSpeed(archive.to - begin);
+  goTo(begin);
+  const track = L.latLngBounds(archive.tracks.get(f.hex).map(p => [p.lat, p.lon]));
+  if (!map.getBounds().contains(track)) map.fitBounds(track, { padding: [30, 30], maxZoom: 12 });
+  $("play").click();
+}
+
+/** The Play button at the bottom, while search results are on the map. */
+function playResult() {
+  const f = results.length === 1 ? results[0] : results.find(r => r.id === overlay.chosen);
+  if (f) { highlight(f.id); playFlight(f); return; }
+  showTab("search");
+  $("s-map-status").textContent = "Press Play beside the flight you want to watch.";
+  $("s-results").scrollIntoView({ block: "start" });
+}
+
 $("s-rows").onclick = e => {
   const f = results[Number(e.target.closest("li")?.dataset.id)];
   if (!f) return;
-  if (e.target.type === "checkbox") { f.ticked = e.target.checked; countTicked(); return; }
-  if (e.target.closest("button")) { highlight(f.id); replayFlight(f); }
+  if (e.target.type === "checkbox") { f.ticked = e.target.checked; countTicked(); if (archive?.flight) render(); return; }
+  if (!e.target.closest("button")) return;
+  highlight(f.id);
+  if (e.target.closest(".play")) playFlight(f); else replayFlight(f);
 };
 $("s-rows").onmouseover = e => {
   const row = e.target.closest("li");

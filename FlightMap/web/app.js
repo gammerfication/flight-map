@@ -252,14 +252,19 @@ function positionAt(hex, t, plane) {
   return t - p.t <= Math.max(STALE_S, store().step * 1.5) ? { lat: p.lat, lon: p.lon } : null;
 }
 
+/** While one flight is played alone: its plane, and those of any flights ticked in the results. Otherwise null. */
+const onlyPlanes = () => archive?.flight && $("h-only").checked
+  ? new Set([archive.flight, ...results.filter(f => f.ticked)].map(f => f.hex)) : null;
+
 let current = [], shown = [];
 function buildCurrent() {
   if (overlay) { current = []; return; }
   const { frames } = store();
   const snap = live ? latest : frames[Math.max(0, lastIndexAtOrBefore(frames, "now", viewTime))];
   if (!snap) { current = []; return; }
+  const only = onlyPlanes();
   // Saved frames already leave out planes that had gone quiet.
-  current = snap.aircraft.filter(a => archive || (a.seen ?? 0) <= STALE_S).map(a => {
+  current = snap.aircraft.filter(a => !only || only.has(a.hex)).filter(a => archive || (a.seen ?? 0) <= STALE_S).map(a => {
     const pos = live
       ? (a.lat != null && (a.seen_pos ?? 0) <= STALE_S ? { lat: a.lat, lon: a.lon } : null)
       : positionAt(a.hex, viewTime, a);
@@ -366,6 +371,8 @@ function render() {
   $("heat-legend").hidden = !overlay?.heat;
   $("live").classList.toggle("on", live && !overlay);
   $("h-open").classList.toggle("on", !!archive);
+  $("h-only-box").hidden = !archive?.flight;
+  $("h-only-text").textContent = results.some(f => f.ticked && f.hex !== archive?.flight?.hex) ? "Only this and ticked flights" : "Only this flight";
   $("play").textContent = playing ? "Pause" : "Play";
   drawStory();
 }
@@ -397,6 +404,12 @@ function skipEmpty(t) {
   return i < frames.length ? frames[i].now : archive.to;
 }
 
+/** Picks a speed that plays this many seconds in about a minute or two. */
+function fitSpeed(seconds) {
+  const speeds = [...$("speed").options].map(o => Number(o.value));
+  $("speed").value = String(speeds.filter(s => seconds / s >= 45).at(-1) ?? speeds[0]);
+}
+
 let lastTick = 0, timer = 0;
 function tick() {
   if (!playing) return;
@@ -405,8 +418,10 @@ function tick() {
   const step = Math.min((at - lastTick) / 1000, 2) * Number($("speed").value);
   lastTick = at;
   if (archive && viewTime + step >= archive.to) {
-    // Carry on into the next saved period, skipping any time with no data.
-    if (archive.next != null) showHistory(later(), archive.to - archive.from, true, archive.source);
+    // One flight stops at its end. Only a very long one needs loading in parts.
+    if (archive.flight?.to > archive.to) playFlight(archive.flight, archive.to);
+    // Otherwise carry on into the next saved period, skipping any time with no data.
+    else if (archive.next != null && !archive.flight) showHistory(later(), archive.to - archive.from, true, archive.source);
     else { playing = false; goTo(archive.to); }
     return;
   }
@@ -418,11 +433,12 @@ function tick() {
 $("live").onclick = goLive;
 $("play").onclick = () => {
   if (playing) { playing = false; render(); return; }
+  if (overlay?.flights?.length) { playResult(); return; }   // not the past hour, which has nothing to do with the search
   leaveOverlay();
   const { frames } = store();
   if (!frames.length) return;
   if (live) { live = false; viewTime = frames[0].now; }
-  else if (archive && viewTime >= archive.to) viewTime = archive.from;
+  else if (archive && viewTime >= archive.to) viewTime = archive.begin ?? archive.from;
   playing = true;
   lastTick = performance.now();
   render();
@@ -430,7 +446,7 @@ $("play").onclick = () => {
   timer = setTimeout(tick, 100);
 };
 $("slider").oninput = e => { playing = false; goTo(Number(e.target.value)); };
-for (const id of ["f-text", "f-min", "f-max", "f-dist", "f-pos", "trails", "labels"]) $(id).oninput = render;
+for (const id of ["f-text", "f-min", "f-max", "f-dist", "f-pos", "trails", "labels", "h-only"]) $(id).oninput = render;
 $("f-clear").onclick = () => {
   for (const id of ["f-text", "f-min", "f-max", "f-dist"]) $(id).value = "";
   $("f-pos").checked = false;

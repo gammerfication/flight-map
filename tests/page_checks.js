@@ -83,6 +83,52 @@
     expect(current.some(a => a.hex === "ae1234" && a.pos), "the plane is not on the map");
     goLive();
   });
+  await check("playing one found flight from start to end", async () => {
+    showTab("search"); change("s-text", "TEST1"); $("s-form").requestSubmit();
+    await until(() => overlay?.flights?.length === 1); const f = results[0];
+    const ready = () => until(() => archive?.flight && playing, "the flight did not start");
+    const onlyThisFlight = () => {
+      same([archive.from, archive.to, selected], [Math.floor(f.from), Math.ceil(f.to) + 1, "ae1234"], "period");
+      expect(current.some(a => a.hex === "ae1234" && a.pos), "the plane is not on the map");
+    };
+    $("s-rows").querySelector(".play").click(); await ready(); onlyThisFlight();
+    expect(viewTime < f.from + 60, "did not start at the beginning"); expect(/TEST1/.test($("h-title").textContent), "no name");
+    const at = viewTime; await wait(400); expect(viewTime > at, "it did not move");
+    archive.next = archive.to + 60;   // other flights were saved later, and it must still stop
+    change("speed", "300"); change("slider", String(archive.to - 5)); $("play").click(); await until(() => !playing);
+    same([viewTime, archive.flight.hex], [archive.to, "ae1234"], "the end"); onlyThisFlight();
+    $("play").click(); expect(playing && viewTime === archive.begin, "did not play again from the start"); $("play").click();
+    $("s-show").click(); await until(() => overlay?.flights); $("play").click(); await ready(); onlyThisFlight();
+    goLive(); expect(!playing && !archive, "not live again");
+  });
+  await check("other planes show only when asked for", async () => {
+    showTab("search"); change("s-text", ""); $("s-form").requestSubmit();
+    await until(() => overlay?.flights?.length > 1); const f = results.find(r => r.hex === "ae1234");
+    await playFlight(f); await until(() => archive?.flight && playing); $("play").click();
+    const others = results.filter(r => r.hex !== f.hex), friend = others[0], stranger = others.find(r => r.hex !== friend.hex);
+    for (const x of archive.frames) x.aircraft = [...x.aircraft.filter(a => a.hex === f.hex), ...[friend, stranger].map(o => ({ hex: o.hex, flight: o.flight, lat: 43, lon: -122, alt_baro: 9000, seen_pos: 0 }))];
+    const seen = want => { same([current.map(a => a.hex).sort(), markers.size], [want.map(o => o.hex).sort(), want.length]); };
+    render(); expect($("h-only").checked && !$("h-only-box").hidden, "it should start ticked"); seen([f]);
+    $("h-only").click(); seen([f, friend, stranger]);
+    $("h-only").click(); seen([f]); same($("h-only-text").textContent, "Only this flight");
+    const tick = () => $("s-rows").querySelector(`[data-id="${friend.id}"] input`).click();
+    tick(); seen([f, friend]); same($("h-only-text").textContent, "Only this and ticked flights"); tick(); seen([f]);
+    $("s-rows").querySelector(`[data-id="${f.id}"] button`).click(); await until(() => archive && !archive.flight);
+    expect($("h-only-box").hidden && !onlyPlanes(), "the view of all traffic was limited"); goLive(); same(current.length, 4, "live");
+  });
+  await check("the bottom Play button with several results", async () => {
+    change("s-text", "UAL"); $("s-form").requestSubmit(); await until(() => overlay?.flights?.length > 1);
+    overlay.chosen = null; $("play").click(); await wait(100);
+    expect(overlay && !playing && /Press Play beside/.test($("s-map-status").textContent), "it should ask which flight");
+    const f = results[1]; highlight(f.id); $("play").click(); await until(() => archive?.flight && playing); same(archive.flight.id, f.id);
+    goLive(); $("s-form").reset(); await wait(50);
+  });
+  await check("a very long flight loads in parts", async () => {
+    const f = results[0];
+    await playFlight(f); archive.flight = { ...f, to: archive.to + 600 };
+    const end = archive.to; change("speed", "300"); change("slider", String(end - 5)); $("play").click();
+    await until(() => archive?.from === end, "the next part did not load"); goLive();
+  });
   await check("summary of the saved data", async () => {
     showTab("search"); await until(() => !$("a-tiles").hidden);
     const truth = (await (await post("summary", { timeZone: "America/Los_Angeles" })).json())[0];

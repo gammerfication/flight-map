@@ -1,6 +1,6 @@
 # Project state
 
-Last updated: 2026-12-24. How to work on the project is in `CONTRIBUTING.md`. How each feature behaves is in `README.md`.
+Last updated: 2026-12-28. How to work on the project is in `CONTRIBUTING.md`. How each feature behaves is in `README.md`.
 
 ## Goal
 
@@ -13,7 +13,7 @@ Everything under "Completed" works on the one PC and FlightFeeder it was develop
 ## Completed
 
 - **Live map:** altitude colors, trails, range rings, filters, sortable list, details, three distance units
-- **Replay:** the past hour from the receiver, and any saved period
+- **Replay:** the past hour from the receiver, any saved period, and one found flight from start to end, alone or with the other planes (new in 0.2.0)
 - **Collector:** snapshots, statistics, receiver log, gap filling after sleep or restart, optional keep-awake, start at sign-in
 - **Settings window:** background saving on or off, File menu, receiver test, and a first start without a settings file
 - **Downloadable app:** one zip with .NET, DuckDB, Python and the collector, made by `package.ps1`
@@ -86,6 +86,7 @@ Nothing here has been started, and there is no fixed order. `docs/starter-tasks.
 | One tick list, `AirlineList` in `web/airlines.js`, is used everywhere. Ticked codes are stored and sent as `ASA,UAL` | Searches saved when only one airline could be chosen still work |
 | Airline names live only in `web/airlines.js`; the server filters by code | One list to maintain. The codes were checked against Wikipedia's airline code tables on 2026-12-24, except `POE` (Porter), which they lack |
 | AGPL version 3, not MIT or GPL | Changed versions that are shared must stay open. The contributor agreement lets the owner also offer other terms |
+| `archive.flight` marks a replay of one flight, so it stops at the flight's end | Other replays carry on into the next saved period |
 | No automatic backups | Manual export covers this |
 | Diagnostics come from the open live feed, without the password | No login has to be stored |
 
@@ -93,7 +94,7 @@ A flight ends after 30 minutes of silence. Codes that start with `~` are not rea
 
 ## Tests
 
-`py -m unittest discover tests` runs 46 tests in about a minute. Last run: 2026-12-24, all passed. A clean copy also passed. Check in an ordinary PowerShell window, because DuckDB can print results differently in other tools. Test files can run at the same time. They take turns to build the test server. The suite was also run on a copy broken on purpose in six places, and it caught all six.
+`py -m unittest discover tests` runs 46 tests in about a minute. Last run: 2026-12-28, all passed. A clean copy also passed. Check in an ordinary PowerShell window, because DuckDB can print results differently in other tools. Test files can run at the same time. They take turns to build the test server. The suite was also run on a copy broken on purpose in six places, and it caught all six.
 
 | File | Covers |
 |---|---|

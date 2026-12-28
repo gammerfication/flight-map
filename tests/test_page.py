@@ -64,7 +64,7 @@ class Page(unittest.TestCase):
         for result in results:
             with self.subTest(result["name"]):
                 self.assertTrue(result["good"], result["detail"])
-        self.assertGreaterEqual(len(results), 19)
+        self.assertGreaterEqual(len(results), 23)
 
 
 class Icon(unittest.TestCase):

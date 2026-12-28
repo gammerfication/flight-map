@@ -27,10 +27,7 @@ async function openShared(item) {
   if (!await showHistory(from, span, false, sourceOf(item))) return false;
   story = item;
   selected = archive.tracks.size === 1 ? [...archive.tracks.keys()][0] : null;
-  // Pick a speed that plays the busy part in about a minute or two.
-  const busySeconds = archive.frames.filter(f => f.aircraft.length).length * archive.step;
-  const speeds = [...$("speed").options].map(o => Number(o.value));
-  $("speed").value = String(speeds.filter(s => busySeconds / s >= 45).at(-1) ?? speeds[0]);
+  fitSpeed(archive.frames.filter(f => f.aircraft.length).length * archive.step);   // only the busy part
   const day = t => new Date(t * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   $("y-title").textContent = item.title;
   $("y-about").textContent = `${number(item.flights)} flight${item.flights === 1 ? "" : "s"}, ${day(item.from)} to ${day(item.to)}`;

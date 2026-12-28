@@ -101,6 +101,7 @@ textarea { width: 100%; resize: vertical; font: inherit; color: var(--text); bac
 #s-rows li { display: flex; align-items: center; gap: 8px; border-top: 1px solid #1f2c36; }
 #s-rows li.selected { background: #24465f; }
 #s-rows button { flex: 1; min-width: 0; border: 0; background: none; text-align: left; padding: 6px 2px; }
+#s-rows button.play { flex: none; border: 1px solid var(--line); padding: 5px 12px; margin-right: 8px; }
 #s-rows span, #i-rows span { display: block; color: var(--dim); }
 #i-rows { margin: 0; }
 #i-rows li { padding: 10px 12px; border-bottom: 1px solid var(--line); }

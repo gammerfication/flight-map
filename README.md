@@ -5,7 +5,7 @@ See the planes your own ADS-B receiver picks up on a live Windows map, save them
 ![The live map, with planes colored by altitude and a sortable list](docs/live-map.png)
 
 - **Live map:** planes colored by altitude, with trails, range rings, filters and a sortable list
-- **Replay:** play back the past hour from your receiver, or any day you have saved
+- **Replay:** play back the past hour from your receiver, any day you have saved, or a single flight you searched for
 - **Search:** find flights by date, time of day, weekday, altitude, distance from any point, callsign or aircraft type, and see them all on the map
 - **Airlines:** filter live planes, searches, imports and exports by airline
 - **Saved data at a glance:** the dates you have saved, how many planes, flights and positions, your busiest day and top airlines
@@ -112,6 +112,8 @@ It adds a task named **Flight Map Collector** to Windows Task Scheduler. Message
 2. Choose a start date and time and how much to show, from 1 to 24 hours, then press **Show**.
 3. Press **Play**, or drag the slider. Playback carries on into the next saved period by itself.
 
+**One flight:** find it on the [Search](#search-saved-flights) tab and press **Play** beside it. It plays from the plane's first saved position to when it was last heard, then stops. Press **Play** at the bottom to watch it again. The app picks a speed that suits the flight's length, which you can change. Only that flight is shown. Untick **Only this flight** to see every plane in the sky at the time, and tick it again to hide them, even while it plays. To watch several flights together, tick them in the results: those in the air at the same time are shown too.
+
 **Earlier** and **Later** move by the same length of time and skip stretches with nothing saved. Dates and times on the map are in your PC's time zone.
 
 Longer periods show less detail, so they load quickly: positions are 5 seconds apart for 1 hour and 1 minute apart for 24 hours. The database keeps everything.
@@ -135,7 +137,8 @@ Open the **Search** tab, fill in only what matters, and press **Search**.
 | Helicopters | Aircraft type **Helicopter** |
 
 - Filters combine, so a flight must match all of them at the same moment.
-- Every match is drawn on the map, up to 500 at a time. Click a track to find it in the list, or click a flight in the list to replay it with the other traffic around it.
+- Every match is drawn on the map, up to 500 at a time. Click a track to find it in the list, or click a flight's name in the list to open an hour or more of traffic around it.
+- **Play** beside a flight plays just the time it was tracked. The **Play** button at the bottom does the same for the highlighted flight, or for the only one found.
 - **Show matching parts** draws only the stretch that matched, such as the minutes a plane spent at 8,000 to 10,000 ft.
 - A plane that goes silent for more than 30 minutes counts as a new flight.
 - Times are in your PC's time zone. Choose miles, nautical miles or kilometres at the bottom of the window.
