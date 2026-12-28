@@ -35,7 +35,13 @@ The easiest way to use Flight Map. Nothing else needs to be installed: .NET, Pyt
 3. Enter your receiver's IP address, press **Test**, then **Save**.
 4. To save flights so you can search and replay them later, tick **Save flights in the background** in the same window. This keeps working when the app is closed, and starts again when you sign in.
 
-`Read me first.txt` in the folder explains how to update and remove it. Your settings and flights are in `%LOCALAPPDATA%\FlightMap`, so they stay when you replace the app.
+### Update the app
+
+1. In **File**, **Settings…**, untick **Save flights in the background** and save.
+2. Close the app, delete the old folder and unzip the new one.
+3. Open the new app and tick the box again.
+
+Your settings and flights are in `%LOCALAPPDATA%\FlightMap`, so they stay when you replace the app. These steps, and how to remove the app, are also in `Read me first.txt` inside the zip.
 
 The rest of this page also covers running it from the source code, which is only needed if you want to change it.
 
