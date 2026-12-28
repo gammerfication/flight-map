@@ -50,6 +50,7 @@ class Page(unittest.TestCase):
 
         # The map background is blocked, so the test makes no internet requests.
         edge = subprocess.Popen([str(EDGE), "--headless=new", "--disable-gpu", "--no-first-run", "--window-size=1300,1000", f"--user-data-dir={folder / 'edge'}",
+                                 "--enable-logging", f"--log-file={folder / 'edge.log'}",
                                  "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost", server.address], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             limit = time.monotonic() + 90
@@ -60,7 +61,10 @@ class Page(unittest.TestCase):
         finally:
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(edge.pid)], capture_output=True)
             edge.wait()
-        self.assertTrue(results, "the page never finished its checks")
+        if not results:
+            log = (folder / "edge.log").read_text(encoding="utf-8", errors="replace") if (folder / "edge.log").exists() else ""
+            steps = [line for line in log.splitlines() if "CONSOLE" in line]
+            self.fail("the page never finished its checks. Its last messages:\n" + ("\n".join(steps[-8:]) or "none, so it may not have opened"))
         for result in results:
             with self.subTest(result["name"]):
                 self.assertTrue(result["good"], result["detail"])

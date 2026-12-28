@@ -231,7 +231,15 @@ public sealed partial class FlightStore(string dataFolder)
 
     private string SavedPath => Path.Combine(dataFolder, "saved.json");
 
-    public async Task<string> ReadSavedAsync() => File.Exists(SavedPath) ? await File.ReadAllTextAsync(SavedPath) : "{}";
+    // Windows refuses to replace a file that is being read, so reading and saving take turns.
+    private readonly SemaphoreSlim _savedTurn = new(1, 1);
+
+    public async Task<string> ReadSavedAsync()
+    {
+        await _savedTurn.WaitAsync();
+        try { return File.Exists(SavedPath) ? await File.ReadAllTextAsync(SavedPath) : "{}"; }
+        finally { _savedTurn.Release(); }
+    }
 
     public async Task WriteSavedAsync(byte[] body)
     {
@@ -240,10 +248,15 @@ public sealed partial class FlightStore(string dataFolder)
         {
             if (document.RootElement.ValueKind != JsonValueKind.Object) throw new ArgumentException("Check the saved searches.");
         }
-        Directory.CreateDirectory(dataFolder);
-        // Written beside the old file and then swapped in, so a crash cannot leave half a file.
-        await File.WriteAllBytesAsync(SavedPath + ".new", body);
-        File.Move(SavedPath + ".new", SavedPath, overwrite: true);
+        await _savedTurn.WaitAsync();
+        try
+        {
+            Directory.CreateDirectory(dataFolder);
+            // Written beside the old file and then swapped in, so a crash cannot leave half a file.
+            await File.WriteAllBytesAsync(SavedPath + ".new", body);
+            File.Move(SavedPath + ".new", SavedPath, overwrite: true);
+        }
+        finally { _savedTurn.Release(); }
     }
 
     // ---- flights kept apart from the user's own ----

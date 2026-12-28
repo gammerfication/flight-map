@@ -11,8 +11,9 @@
   const expect = (good, detail) => { if (!good) throw new Error(detail); };
   const same = (got, want, what = "") => expect(JSON.stringify(got) === JSON.stringify(want), `${what} got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
   const check = async (name, work) => {
+    console.log(`Checking: ${name}`);   // shown if the page never finishes
     try { await work(); outcomes.push({ name, good: true, detail: "" }); }
-    catch (error) { outcomes.push({ name, good: false, detail: String(error.stack ?? error) }); }
+    catch (error) { outcomes.push({ name, good: false, detail: String(error.stack ?? error) }); console.log(`Failed: ${error}`); }
   };
   const change = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event("input", { bubbles: true })); $(id).dispatchEvent(new Event("change", { bubbles: true })); };
   const press = (id, key) => $(id).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));

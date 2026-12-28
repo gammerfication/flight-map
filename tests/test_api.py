@@ -5,6 +5,7 @@ import math
 import re
 import shutil
 import time
+import threading
 import unittest
 from collections import defaultdict
 from datetime import datetime, timedelta
@@ -192,6 +193,20 @@ class Searching(ApiTest):
         for bad in b"{", b"[]", b'{"a":"' + b"x" * 1_100_000 + b'"}':
             self.refused(self.b.call("saved", bad))
         self.assertEqual(self.b.call("saved"), (200, document))
+
+    def test_saving_while_reading(self):
+        """Windows refuses to replace a file that is open, so the two must take turns."""
+        end, codes = time.monotonic() + 2, defaultdict(int)
+
+        def repeat(body):
+            while time.monotonic() < end:
+                codes[self.c.call("saved", body)[0]] += 1
+        workers = [threading.Thread(target=repeat, args=(body,)) for body in (None, None, {"searches": [], "places": []})]
+        for w in workers:
+            w.start()
+        for w in workers:
+            w.join()
+        self.assertEqual(list(codes), [200], dict(codes))
 
 
 class Health(ApiTest):

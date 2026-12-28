@@ -94,7 +94,7 @@ A flight ends after 30 minutes of silence. Codes that start with `~` are not rea
 
 ## Tests
 
-`py -m unittest discover tests` runs 46 tests in about a minute. Last run: 2026-12-28, all passed. A clean copy also passed. Check in an ordinary PowerShell window, because DuckDB can print results differently in other tools. Test files can run at the same time. They take turns to build the test server. The suite was also run on a copy broken on purpose in six places, and it caught all six.
+`py -m unittest discover tests` runs 47 tests in about a minute. Last run: 2026-12-28, all passed. A clean copy also passed. Check in an ordinary PowerShell window, because DuckDB can print results differently in other tools. Test files can run at the same time. They take turns to build the test server. The suite was also run on a copy broken on purpose in six places, and it caught all six.
 
 | File | Covers |
 |---|---|
